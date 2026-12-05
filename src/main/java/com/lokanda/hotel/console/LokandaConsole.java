@@ -15,7 +15,9 @@ import java.sql.Connection;
 import java.sql.SQLException;
 import java.util.Scanner;
 
-/** Standalone interactive terminal for the existing LOKANDA hotel system. */
+/**
+ * Standalone interactive terminal for the existing LOKANDA hotel system.
+ */
 public final class LokandaConsole {
     private final ConsoleInput input;
     private final BookingScreen bookingScreen;
@@ -64,7 +66,8 @@ public final class LokandaConsole {
                 case 7 -> receptionistScreen.showMenu();
                 case 8 -> testDatabase();
                 case 0 -> running = false;
-                default -> { }
+                default -> {
+                }
             }
         }
         ConsoleUI.success("Thank you for using LOKANDA. Goodbye!");

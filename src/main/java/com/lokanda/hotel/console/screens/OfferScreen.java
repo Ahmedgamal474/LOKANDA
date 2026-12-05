@@ -35,8 +35,11 @@ public final class OfferScreen extends BaseScreen {
                 case 3 -> execute(() -> listOffers(true));
                 case 4 -> execute(this::updateOffer);
                 case 5 -> execute(this::deleteOffer);
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }

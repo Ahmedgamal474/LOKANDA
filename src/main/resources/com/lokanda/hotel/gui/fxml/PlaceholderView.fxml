@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox alignment="TOP_LEFT" spacing="8.0" styleClass="content-pane" stylesheets="@../css/lokanda.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lokanda.hotel.gui.controller.PlaceholderController">
+   <children>
+      <Label fx:id="titleLabel" styleClass="section-title" text="Section" />
+      <Label fx:id="messageLabel" styleClass="muted-label" text="Message" />
+   </children>
+   <padding>
+      <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+   </padding>
+</VBox>

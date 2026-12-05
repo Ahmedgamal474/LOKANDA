@@ -34,8 +34,11 @@ public final class GuestScreen extends BaseScreen {
                 case 3 -> execute(this::searchGuest);
                 case 4 -> execute(this::updateGuest);
                 case 5 -> execute(this::deleteGuest);
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }
@@ -112,11 +115,26 @@ public final class GuestScreen extends BaseScreen {
     }
 
     private void readGuestFields(Guest guest) {
-        input.readValidated("First name:", value -> { guest.setFirstName(value); return value; });
-        input.readValidated("Last name:", value -> { guest.setLastName(value); return value; });
-        input.readValidated("Email:", value -> { guest.setEmail(value); return value; });
-        input.readValidated("Phone (Egyptian mobile, 11 digits):", value -> { guest.setPhone(value); return value; });
-        input.readValidated("National ID (14 digits):", value -> { guest.setNationalId(value); return value; });
+        input.readValidated("First name:", value -> {
+            guest.setFirstName(value);
+            return value;
+        });
+        input.readValidated("Last name:", value -> {
+            guest.setLastName(value);
+            return value;
+        });
+        input.readValidated("Email:", value -> {
+            guest.setEmail(value);
+            return value;
+        });
+        input.readValidated("Phone (Egyptian mobile, 11 digits):", value -> {
+            guest.setPhone(value);
+            return value;
+        });
+        input.readValidated("National ID (14 digits):", value -> {
+            guest.setNationalId(value);
+            return value;
+        });
     }
 
     private void printGuest(Guest guest) {

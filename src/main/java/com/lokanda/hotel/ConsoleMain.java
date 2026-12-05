@@ -1,14 +1,18 @@
-package com.lokanda.hotel.console;
+package com.lokanda.hotel;
 
+import com.lokanda.hotel.console.LokandaConsole;
 import com.lokanda.hotel.console.core.ConsoleInput;
 import com.lokanda.hotel.console.core.ConsoleUI;
 import com.lokanda.hotel.console.screens.ConsoleLoginScreen;
 
 import java.util.Scanner;
 
-/** Run this class to start the separate LOKANDA console without changing Main.java. */
+/**
+ * Run this class to start the separate LOKANDA console without changing Main.java.
+ */
 public final class ConsoleMain {
-    private ConsoleMain() { }
+    private ConsoleMain() {
+    }
 
     public static void main(String[] args) {
         try (Scanner scanner = new Scanner(System.in)) {

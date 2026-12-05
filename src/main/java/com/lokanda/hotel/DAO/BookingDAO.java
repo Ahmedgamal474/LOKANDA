@@ -324,11 +324,11 @@ public class BookingDAO {
         List<BookingItem> items = new ArrayList<>();
 
         String sql = """
-                SELECT bi.*, bp.name
-                FROM booking_item bi
-                JOIN booking_package bp
-                ON bi.package_id = bp.package_id
-                WHERE bi.booking_id = ?
+                    SELECT bi.*, bp.package_name
+                    FROM booking_item bi
+                    JOIN booking_package bp
+                    ON bi.package_id = bp.package_id
+                    WHERE bi.booking_id = ?
                 """;
 
         try (Connection connection = DatabaseConnection.getConnection();
@@ -344,7 +344,7 @@ public class BookingDAO {
 
                     int roomId = result.getInt("room_id");
 
-                    String packageName = result.getString("name");
+                    String packageName = result.getString("package_name");
 
                     BigDecimal priceSnapshot =
                             result.getBigDecimal("price_snapshot");

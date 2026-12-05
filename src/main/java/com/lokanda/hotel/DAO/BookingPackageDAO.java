@@ -17,7 +17,7 @@ public class BookingPackageDAO {
 
     public int getPackageIdByName(String packageName) throws SQLException {
 
-        String sql = "SELECT package_id FROM booking_package WHERE name = ?";
+        String sql = "SELECT package_id FROM booking_package WHERE package_name = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -36,7 +36,7 @@ public class BookingPackageDAO {
 
     public BookingPackage getPackageById(int packageId) throws SQLException {
 
-        String sql = "SELECT name FROM booking_package WHERE package_id = ?";
+        String sql = "SELECT package_name FROM booking_package WHERE package_id = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -57,7 +57,7 @@ public class BookingPackageDAO {
 
         List<BookingPackage> packages = new ArrayList<>();
 
-        String sql = "SELECT name FROM booking_package ORDER BY package_id";
+        String sql = "SELECT package_name FROM booking_package ORDER BY package_id";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql);
@@ -73,7 +73,7 @@ public class BookingPackageDAO {
 
     public boolean packageExists(String packageName) throws SQLException {
 
-        String sql = "SELECT 1 FROM booking_package WHERE name = ?";
+        String sql = "SELECT 1 FROM booking_package WHERE package_name = ?";
 
         try (Connection connection = DatabaseConnection.getConnection();
              PreparedStatement statement = connection.prepareStatement(sql)) {

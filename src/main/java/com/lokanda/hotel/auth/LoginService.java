@@ -60,6 +60,14 @@ public class LoginService {
         return false;
     }
 
+    /**
+     * Used by the JavaFX login: checks the shared staff password defined above,
+     * so the console and the GUI accept the same password.
+     */
+    public static boolean isValidPassword(String password) {
+        return PASSWORD.equals(password);
+    }
+
     public static void clearScreen() {
         System.out.print("\033[H\033[2J");
         System.out.flush();

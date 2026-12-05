@@ -3,14 +3,17 @@ package com.lokanda.hotel.console.screens;
 import com.lokanda.hotel.console.core.ConsoleInput;
 import com.lokanda.hotel.console.core.ConsoleUI;
 
-/** Login screen dedicated to the standalone console; the original LoginService is untouched. */
+/**
+ * Login screen dedicated to the standalone console; the original LoginService is untouched.
+ */
 public final class ConsoleLoginScreen {
     // Keep these values aligned with the current credentials in the original LoginService.
     private static final String USERNAME = "admin";
     private static final String PASSWORD = "admin123";
     private static final int MAX_ATTEMPTS = 3;
 
-    private ConsoleLoginScreen() { }
+    private ConsoleLoginScreen() {
+    }
 
     public static boolean login(ConsoleInput input) {
         if (input == null) {

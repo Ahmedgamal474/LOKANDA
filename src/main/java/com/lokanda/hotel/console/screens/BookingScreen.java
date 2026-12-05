@@ -60,8 +60,11 @@ public final class BookingScreen extends BaseScreen {
                 case 5 -> execute(() -> changeStatus(BookingStatus.CONFIRMED));
                 case 6 -> execute(() -> changeStatus(BookingStatus.COMPLETED));
                 case 7 -> execute(() -> changeStatus(BookingStatus.CANCELLED));
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }

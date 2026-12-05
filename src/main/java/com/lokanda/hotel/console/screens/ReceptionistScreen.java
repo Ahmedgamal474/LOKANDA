@@ -35,8 +35,11 @@ public final class ReceptionistScreen extends BaseScreen {
                 case 3 -> execute(this::searchReceptionist);
                 case 4 -> execute(this::updateReceptionist);
                 case 5 -> execute(this::deleteReceptionist);
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }

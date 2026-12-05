@@ -35,8 +35,11 @@ public final class RoomScreen extends BaseScreen {
                 case 3 -> execute(this::searchRoom);
                 case 4 -> execute(this::updateRoom);
                 case 5 -> execute(this::deleteRoom);
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }
@@ -101,7 +104,10 @@ public final class RoomScreen extends BaseScreen {
     }
 
     private void readRoomFields(Room room) {
-        input.readValidated("Room number:", value -> { room.setRoomNumber(value); return value; });
+        input.readValidated("Room number:", value -> {
+            room.setRoomNumber(value);
+            return value;
+        });
         room.setType(input.readEnum("Room type (SINGLE / DOUBLE / SUITE):", RoomType.class));
     }
 

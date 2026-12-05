@@ -1,8 +1,11 @@
 package com.lokanda.hotel.DAO;
+
 import com.lokanda.hotel.model.person.Guest;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
 public class GuestDAO {
     // =====================================
     // ADD GUEST
@@ -267,17 +270,62 @@ public class GuestDAO {
 
     public boolean deleteGuest(int personId) throws SQLException {
 
-        String sql = """
-                DELETE FROM person
-                WHERE person_id = ?
-                """;
+        String checkBookingSQL = """
+            SELECT 1
+            FROM booking
+            WHERE guest_id = ?
+            LIMIT 1
+            """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        String deleteSQL = """
+            DELETE FROM person
+            WHERE person_id = ?
+            """;
 
-            statement.setInt(1, personId);
+        try (Connection connection = DatabaseConnection.getConnection()) {
 
-            return statement.executeUpdate() > 0;
+            connection.setAutoCommit(false);
+
+            try {
+
+                // Check if guest has any bookings
+                try (PreparedStatement statement =
+                             connection.prepareStatement(checkBookingSQL)) {
+
+                    statement.setInt(1, personId);
+
+                    try (ResultSet result = statement.executeQuery()) {
+
+                        if (result.next()) {
+                            throw new SQLException(
+                                    "Cannot delete this guest because they have existing bookings."
+                            );
+                        }
+                    }
+                }
+
+                // Delete guest from person table
+                try (PreparedStatement statement =
+                             connection.prepareStatement(deleteSQL)) {
+
+                    statement.setInt(1, personId);
+
+                    int rows = statement.executeUpdate();
+
+                    connection.commit();
+
+                    return rows > 0;
+                }
+
+            } catch (SQLException | RuntimeException e) {
+
+                connection.rollback();
+                throw e;
+
+            } finally {
+
+                connection.setAutoCommit(true);
+            }
         }
     }
 

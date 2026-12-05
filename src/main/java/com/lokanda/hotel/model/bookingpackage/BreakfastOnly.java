@@ -4,6 +4,7 @@ package com.lokanda.hotel.model.bookingpackage;
 import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+
 import com.lokanda.hotel.model.room.RoomType;
 
 public class BreakfastOnly extends BookingPackage {

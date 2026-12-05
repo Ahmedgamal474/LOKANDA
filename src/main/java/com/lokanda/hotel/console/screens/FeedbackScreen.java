@@ -33,8 +33,11 @@ public final class FeedbackScreen extends BaseScreen {
                 case 2 -> execute(this::viewFeedback);
                 case 3 -> execute(this::updateFeedback);
                 case 4 -> execute(this::deleteFeedback);
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }

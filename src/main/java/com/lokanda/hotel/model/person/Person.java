@@ -90,6 +90,7 @@ public abstract class Person {
     }
 
     private static String validateName(String name, String label) {
+
         if (name == null || name.isBlank()) {
             throw new IllegalArgumentException(label + " cannot be empty");
         }
@@ -99,6 +100,15 @@ public abstract class Person {
         if (trimmed.length() < 2 || trimmed.length() > 30) {
             throw new IllegalArgumentException(
                     label + " must be 2-30 characters");
+        }
+
+        for (int i = 0; i < trimmed.length(); i++) {
+            char ch = trimmed.charAt(i);
+
+            if (!Character.isLetter(ch) && ch != ' ' && ch != '-') {
+                throw new IllegalArgumentException(
+                        label + " must contain letters only");
+            }
         }
 
         return trimmed;

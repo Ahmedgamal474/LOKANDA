@@ -1,5 +1,6 @@
 
 package com.lokanda.hotel.model.booking;
+
 import com.lokanda.hotel.model.person.Guest;
 import com.lokanda.hotel.model.person.Receptionist;
 import com.lokanda.hotel.model.offer.Offer;
@@ -50,35 +51,36 @@ public class Booking {
         this.checkOut = checkOut;
         this.receptionist = receptionist;
     }
+
     // Constructor for loading booking from database
     public Booking(
-        int bookingId,
-        Guest guest,
-        LocalDate checkIn,
-        LocalDate checkOut,
-        Receptionist receptionist,
-        Offer offer,
-        BigDecimal discountAmount,
-        BookingStatus status,
-        LocalDateTime createdAt
-) {
-    this(guest, checkIn, checkOut, receptionist);
+            int bookingId,
+            Guest guest,
+            LocalDate checkIn,
+            LocalDate checkOut,
+            Receptionist receptionist,
+            Offer offer,
+            BigDecimal discountAmount,
+            BookingStatus status,
+            LocalDateTime createdAt
+    ) {
+        this(guest, checkIn, checkOut, receptionist);
 
-    setBookingId(bookingId);
-    setOffer(offer);
-    setCreatedAt(createdAt);
+        setBookingId(bookingId);
+        setOffer(offer);
+        setCreatedAt(createdAt);
 
-    if (discountAmount == null || discountAmount.compareTo(BigDecimal.ZERO) < 0) {
-        throw new IllegalArgumentException("Invalid discount amount");
+        if (discountAmount == null || discountAmount.compareTo(BigDecimal.ZERO) < 0) {
+            throw new IllegalArgumentException("Invalid discount amount");
+        }
+
+        if (status == null) {
+            throw new IllegalArgumentException("Status cannot be null");
+        }
+
+        this.discountAmount = discountAmount;
+        this.status = status;
     }
-
-    if (status == null) {
-        throw new IllegalArgumentException("Status cannot be null");
-    }
-
-    this.discountAmount = discountAmount;
-    this.status = status;
-}
 
     //Setters & Getters
     public void setBookingId(int bookingId) {
@@ -175,6 +177,7 @@ public class Booking {
 
         this.items = new ArrayList<>(items);
     }
+
     public List<Payment> getPayments() {
         return Collections.unmodifiableList(payments);
     }
@@ -214,6 +217,7 @@ public class Booking {
         }
         items.add(item);
     }
+
     //Add payment
     public void addPayment(Payment payment) {
         if (payment == null) {
@@ -246,6 +250,7 @@ public class Booking {
         }
         return total.subtract(discountAmount);
     }
+
     //Calculate Total Paid
     public BigDecimal getTotalPaid() {
         BigDecimal total = BigDecimal.ZERO;
@@ -266,7 +271,7 @@ public class Booking {
 
     //Get the remaining Balance
     public BigDecimal getRemainingBalance() {
-        BigDecimal remaining =calculateFinalPrice().subtract(getTotalPaid());
+        BigDecimal remaining = calculateFinalPrice().subtract(getTotalPaid());
         return remaining.max(BigDecimal.ZERO);
     }
 

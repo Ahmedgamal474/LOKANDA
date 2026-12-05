@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.BorderPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Priority?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.StackPane?>
+<?import javafx.scene.layout.VBox?>
+
+<BorderPane prefHeight="720.0" prefWidth="1150.0" styleClass="root-pane" stylesheets="@../css/lokanda.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lokanda.hotel.gui.controller.MainLayoutController">
+   <left>
+      <VBox prefWidth="220.0" spacing="4.0" styleClass="sidebar" BorderPane.alignment="CENTER">
+         <children>
+            <Label styleClass="sidebar-title" text="LOKANDA" />
+            <Label styleClass="sidebar-subtitle" text="Reception Desk" />
+            <Region prefHeight="16.0" />
+            <Button fx:id="dashboardButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showDashboard" styleClass="nav-button" text="Dashboard" />
+            <Button fx:id="guestsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showGuests" styleClass="nav-button" text="Guests" />
+            <Button fx:id="roomsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showRooms" styleClass="nav-button" text="Rooms" />
+            <Button fx:id="bookingsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showBookings" styleClass="nav-button" text="Bookings" />
+            <Button fx:id="paymentsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showPayments" styleClass="nav-button" text="Payments" />
+            <Button fx:id="offersButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showOffers" styleClass="nav-button" text="Offers" />
+            <Button fx:id="feedbackButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showFeedback" styleClass="nav-button" text="Feedback" />
+            <Button fx:id="receptionistsButton" maxWidth="1.7976931348623157E308" mnemonicParsing="false" onAction="#showReceptionists" styleClass="nav-button" text="Receptionists" />
+         </children>
+         <padding>
+            <Insets bottom="20.0" left="12.0" right="12.0" top="24.0" />
+         </padding>
+      </VBox>
+   </left>
+   <top>
+      <HBox alignment="CENTER_LEFT" spacing="12.0" styleClass="top-bar" BorderPane.alignment="CENTER">
+         <children>
+            <Region HBox.hgrow="ALWAYS" />
+            <Label fx:id="userLabel" styleClass="user-label" text="Signed in" />
+            <Button mnemonicParsing="false" onAction="#handleLogout" styleClass="outline-button" text="Log Out" />
+         </children>
+         <padding>
+            <Insets bottom="12.0" left="24.0" right="24.0" top="12.0" />
+         </padding>
+      </HBox>
+   </top>
+   <center>
+      <StackPane fx:id="contentPane" BorderPane.alignment="CENTER" />
+   </center>
+</BorderPane>

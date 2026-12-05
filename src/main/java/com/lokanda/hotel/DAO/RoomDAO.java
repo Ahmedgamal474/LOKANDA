@@ -1,6 +1,8 @@
 package com.lokanda.hotel.DAO;
+
 import com.lokanda.hotel.model.room.Room;
 import com.lokanda.hotel.model.room.RoomType;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
@@ -124,17 +126,62 @@ public class RoomDAO {
 
     public boolean deleteRoom(int roomId) throws SQLException {
 
-        String sql = """
-                DELETE FROM room
-                WHERE room_id = ?
-                """;
+        String checkBookingSQL = """
+            SELECT 1
+            FROM booking_item
+            WHERE room_id = ?
+            LIMIT 1
+            """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        String deleteSQL = """
+            DELETE FROM room
+            WHERE room_id = ?
+            """;
 
-            statement.setInt(1, roomId);
+        try (Connection connection = DatabaseConnection.getConnection()) {
 
-            return statement.executeUpdate() > 0;
+            connection.setAutoCommit(false);
+
+            try {
+
+                // Check if room has any bookings
+                try (PreparedStatement statement =
+                             connection.prepareStatement(checkBookingSQL)) {
+
+                    statement.setInt(1, roomId);
+
+                    try (ResultSet result = statement.executeQuery()) {
+
+                        if (result.next()) {
+                            throw new SQLException(
+                                    "Cannot delete this room because it is associated with existing bookings."
+                            );
+                        }
+                    }
+                }
+
+                // Delete room
+                try (PreparedStatement statement =
+                             connection.prepareStatement(deleteSQL)) {
+
+                    statement.setInt(1, roomId);
+
+                    int rows = statement.executeUpdate();
+
+                    connection.commit();
+
+                    return rows > 0;
+                }
+
+            } catch (SQLException | RuntimeException e) {
+
+                connection.rollback();
+                throw e;
+
+            } finally {
+
+                connection.setAutoCommit(true);
+            }
         }
     }
 

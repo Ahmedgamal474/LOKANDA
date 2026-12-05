@@ -1,4 +1,4 @@
-package com.lokanda.hotel.model.booking  ;
+package com.lokanda.hotel.model.booking;
 
 import java.time.LocalDate;
 

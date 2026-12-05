@@ -9,6 +9,9 @@ import com.lokanda.hotel.console.service.ConsoleBookingRepository;
 import com.lokanda.hotel.model.payment.Payment;
 import com.lokanda.hotel.model.payment.PaymentMethod;
 import com.lokanda.hotel.model.payment.PaymentStatus;
+import com.lokanda.hotel.DAO.BookingDAO;
+import com.lokanda.hotel.model.booking.Booking;
+import com.lokanda.hotel.model.booking.BookingStatus;
 
 import java.math.BigDecimal;
 import java.sql.SQLException;
@@ -18,6 +21,7 @@ import java.util.List;
 public final class PaymentScreen extends BaseScreen {
     private final PaymentDAO paymentDAO = new PaymentDAO();
     private final ConsoleBookingRepository bookingRepository = new ConsoleBookingRepository();
+    private final BookingDAO bookingDAO = new BookingDAO();
 
     public PaymentScreen(ConsoleInput input) {
         super(input);
@@ -38,40 +42,100 @@ public final class PaymentScreen extends BaseScreen {
                 case 2 -> execute(this::listPayments);
                 case 3 -> execute(this::updatePaymentStatus);
                 case 4 -> execute(this::deletePayment);
-                case 0 -> { return; }
-                default -> { }
+                case 0 -> {
+                    return;
+                }
+                default -> {
+                }
             }
         }
     }
 
     private void addPayment() throws SQLException {
+
         int bookingId = readId("Booking ID:");
-        BookingSummary booking = bookingRepository.findSummaryById(bookingId);
+
+        Booking booking = loadBookingWithPayments(bookingId);
+
         if (booking == null) {
             throw new IllegalArgumentException("Booking not found.");
         }
-        if ("CANCELLED".equals(booking.status())) {
-            throw new IllegalArgumentException("Cannot record payment for a cancelled booking.");
+
+        if (booking.getStatus() == BookingStatus.CANCELLED) {
+            throw new IllegalArgumentException(
+                    "Cannot record payment for a cancelled booking."
+            );
         }
 
+        // Check if booking is already fully paid
+        if (booking.isFullyPaid()) {
+            ConsoleUI.info("This booking is already fully paid.");
+            return;
+        }
+
+        ConsoleUI.info(
+                "Remaining Balance: " +
+                        booking.getRemainingBalance()
+        );
+
         BigDecimal amount = input.readValidated("Payment amount:", value -> {
+
             BigDecimal parsed;
+
             try {
                 parsed = new BigDecimal(value);
             } catch (NumberFormatException exception) {
-                throw new IllegalArgumentException("Enter a valid payment amount.");
+                throw new IllegalArgumentException(
+                        "Enter a valid payment amount."
+                );
             }
+
             Payment probe = new Payment(parsed, PaymentMethod.CASH);
+
+            if (parsed.compareTo(booking.getRemainingBalance()) > 0) {
+                throw new IllegalArgumentException(
+                        "Payment exceeds remaining balance."
+                );
+            }
+
             return probe.getAmount();
         });
-        PaymentMethod method = input.readEnum("Payment method (CASH / CREDIT_CARD / DEBIT_CARD):", PaymentMethod.class);
+
+        PaymentMethod method = input.readEnum(
+                "Payment method (CASH / CREDIT_CARD / DEBIT_CARD):",
+                PaymentMethod.class
+        );
+
         Payment payment = new Payment(amount, method);
+
         if (!payment.processPayment()) {
-            throw new IllegalStateException("Payment could not be processed.");
+            throw new IllegalStateException(
+                    "Payment could not be processed."
+            );
         }
+
         if (paymentDAO.addPayment(bookingId, payment)) {
-            ConsoleUI.success("Payment recorded. Payment ID: " + payment.getPaymentId());
-            ConsoleUI.info("Payment status: " + payment.getStatus());
+
+            booking.addPayment(payment);
+
+            ConsoleUI.success(
+                    "Payment recorded. Payment ID: " +
+                            payment.getPaymentId()
+            );
+
+            // Use the two functions
+            if (booking.isFullyPaid()) {
+
+                ConsoleUI.success("Booking is now fully paid.");
+
+            } else {
+
+                ConsoleUI.info(
+                        "Remaining Balance: " +
+                                booking.getRemainingBalance()
+                );
+            }
+
         } else {
             ConsoleUI.warning("Payment was not saved.");
         }
@@ -124,5 +188,21 @@ public final class PaymentScreen extends BaseScreen {
         } else {
             ConsoleUI.warning("Payment was not deleted.");
         }
+    }
+
+    private Booking loadBookingWithPayments(int bookingId) throws SQLException {
+
+        Booking booking = bookingDAO.getBookingById(bookingId);
+
+        if (booking != null) {
+            List<Payment> payments =
+                    paymentDAO.getPaymentsByBookingId(bookingId);
+
+            for (Payment payment : payments) {
+                booking.addPayment(payment);
+            }
+        }
+
+        return booking;
     }
 }

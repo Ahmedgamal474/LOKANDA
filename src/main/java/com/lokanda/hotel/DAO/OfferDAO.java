@@ -1,8 +1,11 @@
 package com.lokanda.hotel.DAO;
+
 import com.lokanda.hotel.model.offer.Offer;
+
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
+
 public class OfferDAO {
     // Add Offer
     public void addOffer(Offer offer) throws SQLException {

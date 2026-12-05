@@ -1,0 +1,101 @@
+<?xml version="1.0" encoding="UTF-8"?>
+
+<?import javafx.geometry.Insets?>
+<?import javafx.scene.control.Button?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.layout.ColumnConstraints?>
+<?import javafx.scene.layout.FlowPane?>
+<?import javafx.scene.layout.GridPane?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.layout.Region?>
+<?import javafx.scene.layout.VBox?>
+
+<VBox spacing="16.0" styleClass="content-pane" stylesheets="@../css/lokanda.css" xmlns="http://javafx.com/javafx/25" xmlns:fx="http://javafx.com/fxml/1" fx:controller="com.lokanda.hotel.gui.controller.DashboardController">
+   <children>
+      <HBox alignment="CENTER_LEFT" spacing="12.0">
+         <children>
+            <VBox spacing="2.0">
+               <children>
+                  <Label styleClass="section-title" text="Dashboard" />
+                  <Label fx:id="dateLabel" styleClass="muted-label" text="Date" />
+               </children>
+            </VBox>
+            <Region HBox.hgrow="ALWAYS" />
+            <Button fx:id="refreshButton" mnemonicParsing="false" onAction="#handleRefresh" styleClass="outline-button" text="Refresh" />
+         </children>
+      </HBox>
+      <Label fx:id="errorLabel" styleClass="error-label" wrapText="true" />
+      <GridPane hgap="16.0" vgap="16.0">
+         <columnConstraints>
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+            <ColumnConstraints hgrow="ALWAYS" percentWidth="25.0" />
+         </columnConstraints>
+         <children>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="0">
+               <children>
+                  <Label fx:id="guestsValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Guests registered" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="0">
+               <children>
+                  <Label fx:id="roomsValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Rooms in hotel" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="0">
+               <children>
+                  <Label fx:id="bookingsValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Total bookings" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="3" GridPane.rowIndex="0">
+               <children>
+                  <Label fx:id="pendingValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Pending bookings" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="1">
+               <children>
+                  <Label fx:id="currentStaysValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Current stays" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="1">
+               <children>
+                  <Label fx:id="checkInsValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Check-ins today" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="1">
+               <children>
+                  <Label fx:id="checkOutsValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Check-outs today" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="3" GridPane.rowIndex="1">
+               <children>
+                  <Label fx:id="offersValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Active offers" />
+               </children>
+            </VBox>
+         </children>
+      </GridPane>
+      <Label styleClass="subsection-title" text="Quick Access" />
+      <FlowPane hgap="12.0" vgap="12.0">
+         <children>
+            <Button mnemonicParsing="false" onAction="#handleOpenGuests" prefWidth="150.0" styleClass="gold-button" text="Guests" />
+            <Button mnemonicParsing="false" onAction="#handleOpenRooms" prefWidth="150.0" styleClass="gold-button" text="Rooms" />
+            <Button mnemonicParsing="false" onAction="#handleOpenBookings" prefWidth="150.0" styleClass="gold-button" text="Bookings" />
+            <Button mnemonicParsing="false" onAction="#handleOpenPayments" prefWidth="150.0" styleClass="gold-button" text="Payments" />
+            <Button mnemonicParsing="false" onAction="#handleOpenOffers" prefWidth="150.0" styleClass="gold-button" text="Offers" />
+            <Button mnemonicParsing="false" onAction="#handleOpenFeedback" prefWidth="150.0" styleClass="gold-button" text="Feedback" />
+         </children>
+      </FlowPane>
+   </children>
+   <padding>
+      <Insets bottom="28.0" left="32.0" right="32.0" top="28.0" />
+   </padding>
+</VBox>

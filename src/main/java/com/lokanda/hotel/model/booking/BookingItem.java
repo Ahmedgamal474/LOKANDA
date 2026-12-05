@@ -14,30 +14,31 @@ public class BookingItem {
     private BookingPackage bookingPackage;
     private BigDecimal priceSnapshot;
 
-    public BookingItem(Room room, BookingPackage bookingPackage, LocalDate checkIn,LocalDate checkOut) {
-        DatesValidator.validateDates(checkIn,checkOut);
+    public BookingItem(Room room, BookingPackage bookingPackage, LocalDate checkIn, LocalDate checkOut) {
+        DatesValidator.validateDates(checkIn, checkOut);
         setRoom(room);
         setBookingPackage(bookingPackage);
-        setPriceSnapshot(this.bookingPackage.calculatePackagePrice(this.room.getType(),checkIn,checkOut));
+        setPriceSnapshot(this.bookingPackage.calculatePackagePrice(this.room.getType(), checkIn, checkOut));
     }
+
     // Constructor for loading BookingItem from database
     public BookingItem(
-        int itemId,
-        Room room,
-        BookingPackage bookingPackage,
-        BigDecimal priceSnapshot
-) {
-    setItemId(itemId);
-    setRoom(room);
-    setBookingPackage(bookingPackage);
+            int itemId,
+            Room room,
+            BookingPackage bookingPackage,
+            BigDecimal priceSnapshot
+    ) {
+        setItemId(itemId);
+        setRoom(room);
+        setBookingPackage(bookingPackage);
 
-    if (priceSnapshot == null ||
-            priceSnapshot.compareTo(BigDecimal.ZERO) <= 0) {
-        throw new IllegalArgumentException("Invalid price snapshot");
+        if (priceSnapshot == null ||
+                priceSnapshot.compareTo(BigDecimal.ZERO) <= 0) {
+            throw new IllegalArgumentException("Invalid price snapshot");
+        }
+
+        this.priceSnapshot = priceSnapshot;
     }
-
-    this.priceSnapshot = priceSnapshot;
-}
 
     public int getItemId() {
         return itemId;
