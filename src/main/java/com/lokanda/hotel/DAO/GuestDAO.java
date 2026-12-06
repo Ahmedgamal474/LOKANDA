@@ -1,15 +1,11 @@
 package com.lokanda.hotel.DAO;
 
 import com.lokanda.hotel.model.person.Guest;
-
 import java.sql.*;
 import java.util.ArrayList;
 import java.util.List;
 
 public class GuestDAO {
-    // =====================================
-    // ADD GUEST
-    // =====================================
 
     public boolean addGuest(Guest guest) throws SQLException {
 
@@ -39,7 +35,6 @@ public class GuestDAO {
 
                 int personId;
 
-                // Insert into person table
                 try (PreparedStatement statement =
                              connection.prepareStatement(
                                      personSQL,
@@ -68,7 +63,6 @@ public class GuestDAO {
                     }
                 }
 
-                // Insert into guest table
                 try (PreparedStatement statement =
                              connection.prepareStatement(guestSQL)) {
 
@@ -96,10 +90,6 @@ public class GuestDAO {
         }
     }
 
-
-    // =====================================
-    // GET GUEST BY ID
-    // =====================================
 
     public Guest getGuestById(int personId) throws SQLException {
 
