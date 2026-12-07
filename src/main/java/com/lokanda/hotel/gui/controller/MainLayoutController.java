@@ -92,7 +92,7 @@ public class MainLayoutController {
 
     @FXML
     public void showBookings() {
-        showPlaceholder("Bookings", bookingsButton);
+        showView("BookingsView.fxml", bookingsButton);
     }
 
     @FXML
