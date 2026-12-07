@@ -31,7 +31,7 @@ public class Booking {
     private Feedback feedback;
 
     //Default Constructor
-    public Booking() {
+    private Booking() {
         this.items = new ArrayList<>();
         this.payments = new ArrayList<>();
         this.discountAmount = BigDecimal.ZERO;
@@ -157,16 +157,23 @@ public class Booking {
     }
 
     public void setItems(List<BookingItem> items) {
-        if (items == null || items.contains(null)) {
-            throw new IllegalArgumentException("Invalid booking items");
-        }
         if (status == BookingStatus.CANCELLED ||
                 status == BookingStatus.COMPLETED) {
             throw new IllegalStateException("Cannot modify this booking");
         }
+        restoreItems(items);
+    }
+
+    /**
+     * Restores booking items while mapping a persisted booking from the database.
+     * Loading a completed/cancelled booking must not be treated as a business edit.
+     */
+    public void restoreItems(List<BookingItem> items) {
+        if (items == null || items.stream().anyMatch(item -> item == null)) {
+            throw new IllegalArgumentException("Invalid booking items");
+        }
 
         BigDecimal newTotal = BigDecimal.ZERO;
-
         for (BookingItem item : items) {
             newTotal = newTotal.add(item.getPriceSnapshot());
         }
@@ -176,6 +183,14 @@ public class Booking {
         }
 
         this.items = new ArrayList<>(items);
+    }
+
+    public void restorePayments(List<Payment> payments) {
+        if (payments == null || payments.stream().anyMatch(payment -> payment == null)) {
+            throw new IllegalArgumentException("Invalid payments list");
+        }
+
+        this.payments = new ArrayList<>(payments);
     }
 
     public List<Payment> getPayments() {
@@ -224,7 +239,7 @@ public class Booking {
             throw new IllegalArgumentException("Payment cannot be null");
         }
 
-        if (status == BookingStatus.CANCELLED) {
+        if (status == BookingStatus.CANCELLED || status == BookingStatus.CANCELLED) {
             throw new IllegalStateException("Cannot add payment to a cancelled booking");
         }
 
