@@ -45,7 +45,7 @@ public class BookingPackageDAO {
 
             try (ResultSet resultSet = statement.executeQuery()) {
                 if (resultSet.next()) {
-                    return createPackage(resultSet.getString("name"));
+                    return createPackage(resultSet.getString("package_name"));
                 }
             }
         }
@@ -64,7 +64,7 @@ public class BookingPackageDAO {
              ResultSet resultSet = statement.executeQuery()) {
 
             while (resultSet.next()) {
-                packages.add(createPackage(resultSet.getString("name")));
+                packages.add(createPackage(resultSet.getString("package_name")));
             }
         }
 
@@ -94,13 +94,13 @@ public class BookingPackageDAO {
 
         switch (packageName.trim().toUpperCase().replace(' ', '_')) {
             case "BREAKFAST_ONLY":
-                return "BREAKFAST_ONLY";
+                return "Breakfast Only";
 
             case "HALF_BOARD":
-                return "HALF_BOARD";
+                return "Half Board";
 
             case "ALL_INCLUSIVE":
-                return "ALL_INCLUSIVE";
+                return "All Inclusive";
 
             default:
                 throw new SQLException("Unknown package: " + packageName);
@@ -113,7 +113,7 @@ public class BookingPackageDAO {
             throw new SQLException("Package name cannot be null");
         }
 
-        switch (packageName) {
+        switch (packageName.trim().toUpperCase().replace(' ', '_')) {
             case "BREAKFAST_ONLY":
                 return new BreakfastOnly();
 
