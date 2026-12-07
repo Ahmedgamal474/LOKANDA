@@ -26,6 +26,7 @@ public class BookingDAO {
     private final ReceptionistDAO receptionistDAO = new ReceptionistDAO();
     private final OfferDAO offerDAO = new OfferDAO();
     private final RoomDAO roomDAO = new RoomDAO();
+    private final PaymentDAO paymentDAO = new PaymentDAO();
 
     // ADD BOOKING
 
@@ -163,7 +164,7 @@ public class BookingDAO {
         String sql = """
                 SELECT package_id
                 FROM booking_package
-                WHERE name = ?
+                WHERE package_name = ?
                 """;
 
         try (PreparedStatement statement = connection.prepareStatement(sql)) {
@@ -195,25 +196,55 @@ public class BookingDAO {
                 WHERE booking_id = ?
                 """;
 
-        try (Connection connection = DatabaseConnection.getConnection();
-             PreparedStatement statement = connection.prepareStatement(sql)) {
+        String itemPriceSQL = """
+                UPDATE booking_item
+                SET price_snapshot = ?
+                WHERE booking_id = ? AND room_id = ?
+                """;
 
-            if (booking.getOffer() != null) {
-                statement.setInt(1, booking.getOffer().getOfferId());
-            } else {
-                statement.setNull(1, Types.INTEGER);
+        try (Connection connection = DatabaseConnection.getConnection()) {
+            connection.setAutoCommit(false);
+
+            try {
+                int updatedRows;
+                try (PreparedStatement statement = connection.prepareStatement(sql)) {
+                    if (booking.getOffer() != null) {
+                        statement.setInt(1, booking.getOffer().getOfferId());
+                    } else {
+                        statement.setNull(1, Types.INTEGER);
+                    }
+
+                    statement.setDate(2, Date.valueOf(booking.getCheckIn()));
+                    statement.setDate(3, Date.valueOf(booking.getCheckOut()));
+                    statement.setBigDecimal(4, booking.getDiscountAmount());
+                    statement.setString(5, booking.getStatus().name());
+                    statement.setInt(6, booking.getBookingId());
+                    updatedRows = statement.executeUpdate();
+                }
+
+                if (updatedRows == 0) {
+                    connection.rollback();
+                    return false;
+                }
+
+                try (PreparedStatement itemStatement = connection.prepareStatement(itemPriceSQL)) {
+                    for (BookingItem item : booking.getItems()) {
+                        itemStatement.setBigDecimal(1, item.getPriceSnapshot());
+                        itemStatement.setInt(2, booking.getBookingId());
+                        itemStatement.setInt(3, item.getRoom().getRoomId());
+                        itemStatement.addBatch();
+                    }
+                    itemStatement.executeBatch();
+                }
+
+                connection.commit();
+                return true;
+            } catch (SQLException | RuntimeException e) {
+                connection.rollback();
+                throw e;
+            } finally {
+                connection.setAutoCommit(true);
             }
-
-            statement.setDate(2, Date.valueOf(booking.getCheckIn()));
-            statement.setDate(3, Date.valueOf(booking.getCheckOut()));
-
-            statement.setBigDecimal(4, booking.getDiscountAmount());
-
-            statement.setString(5, booking.getStatus().name());
-
-            statement.setInt(6, booking.getBookingId());
-
-            return statement.executeUpdate() > 0;
         }
     }
 
@@ -279,7 +310,8 @@ public class BookingDAO {
 
                     Booking booking = mapBooking(result);
 
-                    booking.setItems(getBookingItems(bookingId));
+                    booking.restoreItems(getBookingItems(bookingId));
+                    booking.restorePayments(paymentDAO.getPaymentsByBookingId(bookingId));
 
                     return booking;
                 }
@@ -305,8 +337,11 @@ public class BookingDAO {
 
                 Booking booking = mapBooking(result);
 
-                booking.setItems(
+                booking.restoreItems(
                         getBookingItems(booking.getBookingId())
+                );
+                booking.restorePayments(
+                        paymentDAO.getPaymentsByBookingId(booking.getBookingId())
                 );
 
                 bookings.add(booking);
@@ -378,7 +413,7 @@ public class BookingDAO {
             throw new SQLException("Package name cannot be null");
         }
 
-        switch (toDatabasePackageName(packageName)) {
+        switch (packageName.trim().toUpperCase().replace(' ', '_')) {
 
             case "BREAKFAST_ONLY":
                 return new BreakfastOnly();
@@ -406,20 +441,14 @@ public class BookingDAO {
         }
 
         switch (packageName.trim().toUpperCase().replace(' ', '_')) {
-
             case "BREAKFAST_ONLY":
-                return "BREAKFAST_ONLY";
-
+                return "Breakfast Only";
             case "HALF_BOARD":
-                return "HALF_BOARD";
-
+                return "Half Board";
             case "ALL_INCLUSIVE":
-                return "ALL_INCLUSIVE";
-
+                return "All Inclusive";
             default:
-                throw new SQLException(
-                        "Unknown package: " + packageName
-                );
+                throw new SQLException("Unknown package: " + packageName);
         }
     }
 
