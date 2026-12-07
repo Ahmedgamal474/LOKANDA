@@ -81,27 +81,47 @@ public class ReservationService {
         }
     }
 
+    private void refreshRooms() {
+        try {
+            rooms.clear();
+            rooms.addAll(roomDAO.getAllRooms());
+            validateRoomIds();
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to refresh rooms", e);
+        }
+    }
+
+    /** Returns a fresh snapshot of all persisted bookings, including terminal statuses. */
+    public List<Booking> getAllReservations() {
+        refreshReservations();
+        return new ArrayList<>(reservations);
+    }
+
     public List<Room> getAvailableRooms(LocalDate checkIn,
                                         LocalDate checkOut,
                                         RoomType roomType) {
-
-        validateDates(checkIn, checkOut);
 
         if (roomType == null) {
             throw new IllegalArgumentException("Room type cannot be null");
         }
 
+        return getAvailableRooms(checkIn, checkOut).stream()
+                .filter(room -> room.getType() == roomType)
+                .toList();
+    }
+
+    /** Returns all rooms available for the requested stay. */
+    public List<Room> getAvailableRooms(LocalDate checkIn, LocalDate checkOut) {
+        validateDates(checkIn, checkOut);
+        refreshRooms();
         refreshReservations();
 
         List<Room> availableRooms = new ArrayList<>();
-
         for (Room room : rooms) {
-            if (room.getType() == roomType
-                    && isRoomAvailable(room, checkIn, checkOut, -1)) {
+            if (isRoomAvailable(room, checkIn, checkOut, -1)) {
                 availableRooms.add(room);
             }
         }
-
         return availableRooms;
     }
 
@@ -112,6 +132,7 @@ public class ReservationService {
         }
 
         validateDates(booking.getCheckIn(), booking.getCheckOut());
+        refreshRooms();
         refreshReservations();
 
         if (booking.getItems().isEmpty()) {
@@ -221,8 +242,11 @@ public class ReservationService {
                                   LocalDate newCheckIn,
                                   LocalDate newCheckOut) {
 
-        Booking booking = findReservation(bookingId);
+
         validateDates(newCheckIn, newCheckOut);
+        refreshRooms();
+        refreshReservations();
+        Booking booking = findReservation(bookingId);
 
         if (booking.getOffer() != null
                 && !booking.getOffer().isValid(newCheckIn)) {
@@ -243,21 +267,78 @@ public class ReservationService {
         booking.modify(newCheckIn, newCheckOut);
 
         try {
-            bookingDAO.updateBooking(booking);
+            if (!bookingDAO.updateBooking(booking)) {
+                throw new IllegalStateException("Booking no longer exists");
+            }
             refreshReservations();
         } catch (SQLException e) {
             throw new RuntimeException("Failed to modify reservation", e);
         }
     }
 
-    public void cancelReservation(int bookingId) {
+    public void confirmReservation(int bookingId) {
 
+        refreshRooms();
+        refreshReservations();
+        Booking booking = findReservation(bookingId);
+
+        for (BookingItem item : booking.getItems()) {
+            Room hotelRoom = findHotelRoom(item.getRoom());
+            if (hotelRoom == null || !isRoomAvailable(
+                    hotelRoom, booking.getCheckIn(), booking.getCheckOut(), bookingId)) {
+                throw new IllegalStateException(
+                        "A room in this booking is no longer available");
+            }
+        }
+
+        booking.confirm();
+
+        try {
+            if (!bookingDAO.updateBookingStatus(bookingId, booking.getStatus().name())) {
+                throw new IllegalStateException("Booking no longer exists");
+            }
+            refreshReservations();
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to confirm reservation", e);
+        }
+    }
+
+    public void completeReservation(int bookingId) {
+        refreshReservations();
+        Booking booking = findReservation(bookingId);
+
+        if (!booking.isFullyPaid()) {
+            throw new IllegalStateException(
+                    "Cannot check out. Remaining balance: "
+                            + booking.getRemainingBalance()
+            );
+        }
+
+        booking.complete();
+
+        try {
+            if (!bookingDAO.updateBookingStatus(
+                    bookingId, booking.getStatus().name())) {
+                throw new IllegalStateException("Booking no longer exists");
+            }
+
+            refreshReservations();
+
+        } catch (SQLException e) {
+            throw new RuntimeException("Failed to complete reservation", e);
+        }
+    }
+
+    public void cancelReservation(int bookingId) {
+        refreshReservations();
         Booking booking = findReservation(bookingId);
         booking.cancel();
 
         try {
-            bookingDAO.updateBookingStatus(
-                    bookingId, booking.getStatus().name());
+            if (!bookingDAO.updateBookingStatus(
+                    bookingId, booking.getStatus().name())) {
+                throw new IllegalStateException("Booking no longer exists");
+            }
 
             refreshReservations();
 
