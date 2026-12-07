@@ -250,3 +250,22 @@
 .table-row-cell:selected .table-cell {
     -fx-text-fill: white;
 }
+
+/* ---------- Bookings management (Phase 6) ---------- */
+
+.booking-form-field {
+    -fx-max-width: infinity;
+}
+
+.form-card .combo-box,
+.form-card .date-picker {
+    -fx-background-color: white;
+    -fx-border-color: -lokanda-gold;
+    -fx-border-radius: 6;
+    -fx-background-radius: 6;
+}
+
+.form-card .combo-box:focused,
+.form-card .date-picker:focused {
+    -fx-border-color: -lokanda-gold-dark;
+}
