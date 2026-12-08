@@ -1,3 +1,4 @@
+
 package com.lokanda.hotel.gui.controller;
 
 import com.lokanda.hotel.gui.Navigator;
@@ -14,10 +15,6 @@ import javafx.scene.layout.StackPane;
 import java.io.IOException;
 import java.util.List;
 
-/**
- * Controller of MainLayout.fxml: sidebar, top bar and the content area
- * where the dashboard and the management sections are shown.
- */
 public class MainLayoutController {
 
     private static final String ACTIVE_STYLE = "nav-button-active";
@@ -56,11 +53,20 @@ public class MainLayoutController {
 
     @FXML
     public void initialize() {
-        navButtons = List.of(dashboardButton, guestsButton, roomsButton,
-                bookingsButton, paymentsButton, offersButton, feedbackButton,
-                receptionistsButton);
+
+        navButtons = List.of(
+                dashboardButton,
+                guestsButton,
+                roomsButton,
+                bookingsButton,
+                paymentsButton,
+                offersButton,
+                feedbackButton,
+                receptionistsButton
+        );
 
         Receptionist receptionist = Session.getCurrentReceptionist();
+
         userLabel.setText(receptionist == null
                 ? "" : "Signed in as " + receptionist.getFullName());
 
@@ -69,12 +75,18 @@ public class MainLayoutController {
 
     @FXML
     public void showDashboard() {
+
         try {
             FXMLLoader loader = Navigator.loader("DashboardView.fxml");
+
             Node view = loader.load();
+
             DashboardController controller = loader.getController();
+
             controller.setMainController(this);
+
             show(view, dashboardButton);
+
         } catch (IOException e) {
             showLoadError();
         }
@@ -87,7 +99,7 @@ public class MainLayoutController {
 
     @FXML
     public void showRooms() {
-        showPlaceholder("Rooms", roomsButton);
+        showView("RoomsView.fxml", roomsButton);
     }
 
     @FXML
@@ -102,7 +114,7 @@ public class MainLayoutController {
 
     @FXML
     public void showOffers() {
-        showPlaceholder("Offers", offersButton);
+        showView("OffersView.fxml", offersButton);
     }
 
     @FXML
@@ -117,6 +129,7 @@ public class MainLayoutController {
 
     @FXML
     private void handleLogout() {
+
         Session.clear();
 
         try {
@@ -127,35 +140,48 @@ public class MainLayoutController {
     }
 
     private void showView(String fxmlName, Button navButton) {
+
         try {
             show(Navigator.loader(fxmlName).load(), navButton);
+
         } catch (IOException e) {
             showLoadError();
         }
     }
 
     private void showPlaceholder(String title, Button navButton) {
+
         try {
             FXMLLoader loader = Navigator.loader("PlaceholderView.fxml");
+
             Node view = loader.load();
+
             PlaceholderController controller = loader.getController();
+
             controller.setTitle(title);
+
             show(view, navButton);
+
         } catch (IOException e) {
             showLoadError();
         }
     }
 
     private void show(Node view, Button activeButton) {
+
         contentPane.getChildren().setAll(view);
 
         for (Button button : navButtons) {
             button.getStyleClass().remove(ACTIVE_STYLE);
         }
+
         activeButton.getStyleClass().add(ACTIVE_STYLE);
     }
 
     private void showLoadError() {
-        new Alert(Alert.AlertType.ERROR, "This screen could not be opened.").showAndWait();
+        new Alert(
+                Alert.AlertType.ERROR,
+                "This screen could not be opened."
+        ).showAndWait();
     }
 }
