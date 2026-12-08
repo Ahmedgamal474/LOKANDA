@@ -250,6 +250,30 @@
 .table-row-cell:selected .table-cell {
     -fx-text-fill: white;
 }
+/* ---------- Bookings management (Phase 5) ---------- */
+
+.text-area.input-field .content {
+    -fx-background-color: white;
+    -fx-background-radius: 6;
+}
+
+.combo-box.input-field,
+.date-picker.input-field {
+    -fx-padding: 2 4 2 4;
+}
+
+.check-box {
+    -fx-text-fill: -lokanda-text;
+}
+
+.check-box:selected .mark {
+    -fx-background-color: white;
+}
+
+.check-box:selected .box {
+    -fx-background-color: -lokanda-gold;
+    -fx-border-color: -lokanda-gold-dark;
+}
 
 /* ---------- Bookings management (Phase 6) ---------- */
 
