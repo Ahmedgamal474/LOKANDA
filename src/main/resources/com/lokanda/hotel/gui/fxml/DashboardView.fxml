@@ -81,6 +81,30 @@
                   <Label styleClass="stat-caption" text="Active offers" />
                </children>
             </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="0" GridPane.rowIndex="2">
+               <children>
+                  <Label fx:id="revenueValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Revenue collected (completed payments)" wrapText="true" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="1" GridPane.rowIndex="2">
+               <children>
+                  <Label fx:id="pendingPaymentsValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Pending payments (amount)" wrapText="true" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="2" GridPane.rowIndex="2">
+               <children>
+                  <Label fx:id="paymentsCountValueLabel" styleClass="stat-value" text="-" />
+                  <Label styleClass="stat-caption" text="Payments recorded" />
+               </children>
+            </VBox>
+            <VBox spacing="4.0" styleClass="stat-card" GridPane.columnIndex="3" GridPane.rowIndex="2">
+               <children>
+                  <Label fx:id="ratingValueLabel" styleClass="stat-value" text="-" />
+                  <Label fx:id="ratingCaptionLabel" styleClass="stat-caption" text="Average guest rating" wrapText="true" />
+               </children>
+            </VBox>
          </children>
       </GridPane>
       <Label styleClass="subsection-title" text="Quick Access" />

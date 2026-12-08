@@ -109,7 +109,7 @@ public class MainLayoutController {
 
     @FXML
     public void showPayments() {
-        showPlaceholder("Payments", paymentsButton);
+        showView("PaymentsView.fxml", paymentsButton);
     }
 
     @FXML
@@ -119,7 +119,7 @@ public class MainLayoutController {
 
     @FXML
     public void showFeedback() {
-        showPlaceholder("Feedback", feedbackButton);
+        showView("FeedbackView.fxml", feedbackButton);
     }
 
     @FXML

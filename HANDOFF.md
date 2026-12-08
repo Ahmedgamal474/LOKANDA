@@ -1,6 +1,6 @@
 # LOKANDA - HANDOFF
 
-Last updated: 2026-12-05 (end of Phase 4 - Guests & Receptionists management)
+Last updated: 2026-12-08 (end of Phase 7 - Payments & Feedback management)
 
 ## Product definition (clarified by the project owner - applies to ALL phases)
 - LOKANDA is a Hotel Reservation Management System used by hotel RECEPTIONISTS/staff. It is NOT a customer-facing booking app or website; no customer self-registration.
@@ -17,7 +17,8 @@ Last updated: 2026-12-05 (end of Phase 4 - Guests & Receptionists management)
 
 ## Current status
 Completed: Phase 2 (project setup), Phase 3 (receptionist login + dashboard + navigation shell), Phase 4 (Guests and Receptionists management screens + Receptionists sidebar entry).
-Next unfinished phase: to be requested by the owner (suggested: Rooms & Offers). Sections Rooms, Bookings, Payments, Offers, Feedback still open a placeholder page.
+Phase 5 (Rooms & Offers) was delivered earlier; a Bookings screen (`BookingsView.fxml`/`BookingController`, sidebar entry already wired) exists in the project but is NOT documented/verified here (it still has slate-blue inline styles, no background tasks, and depends on the two known BookingDAO bugs below). Phase 7 (Payments & Feedback + dashboard payment/rating cards) is done. No section opens the placeholder page any more.
+Next: Bookings phase (rework the existing Bookings screen to the gold theme, background tasks, fix the two BookingDAO bugs), then polish/final test.
 
 ## Environment
 - Java 25 (`maven.compiler.release` = 25), Maven.
@@ -106,11 +107,48 @@ Tested:
 ## Known backend issues (found by inspection, not yet fixed)
 1. `BookingDAO.getPackageId` queries `WHERE name = ?` but the column is `package_name`, and it converts names to `HALF_BOARD` while the table stores `Half Board`. `BookingDAO.addBooking` therefore fails on the supplied schema. The console avoids this with `console/service/ConsoleBookingRepository`. Fix in the Bookings phase.
 2. `BookingDAO.getAllBookings()` (and so `ReservationService`, which calls it) throws `IllegalStateException("Cannot modify this booking")` as soon as the database contains a CANCELLED or COMPLETED booking: `mapBooking` builds the Booking with that status, then `Booking.setItems` refuses to modify it. Found by reading the code, not by running it. The dashboard works around it with `ConsoleBookingRepository.findAllSummaries()`. Fix in the Bookings phase.
-3. No "get all" for payments or feedback in `PaymentDAO` / `FeedbackDAO` (only by booking id).
+3. (Fixed in Phase 7) `PaymentDAO.getAllPaymentRecords()` and `FeedbackDAO.getAllFeedbackRecords()` were added.
 4. Login has no per-receptionist password (see Login section).
    Also: `person.email` has no unique constraint; Phase 4 checks duplicates only in the controllers. A bad legacy row (e.g. invalid phone) makes the models throw while the DAO maps the list, so the whole list fails to load with a generic message.
 5. `ReservationService` caches rooms at construction.
 6. Room has no price; package prices are hard-coded in the package classes.
 
+## Phase 7 - Payments & Feedback (added)
+New files:
+- `model/payment/PaymentRecord.java`, `model/feedback/FeedbackRecord.java` (read-only records: the model + booking id + guest name; the `Payment`/`Feedback` models do not know their booking).
+- `gui/controller/PaymentController.java` and `gui/controller/FeedbackController.java` (the existing empty stubs were filled in; class names kept).
+- `fxml/PaymentsView.fxml`, `fxml/FeedbackView.fxml` (table left, form card right, same layout as Phases 4/5; fx:controller/fx:id/onAction).
+Changed files:
+- `DAO/PaymentDAO.java`: added `getAllPaymentRecords()` (JOIN payment-booking-person, newest first). Existing methods untouched.
+- `DAO/FeedbackDAO.java`: added `getAllFeedbackRecords()` (same idea). Existing methods untouched.
+- `gui/controller/MainLayoutController.java`: Payments and Feedback now call `showView(...)` instead of `showPlaceholder(...)`.
+- `gui/controller/DashboardController.java` + `fxml/DashboardView.fxml`: a third row of 4 cards (see below).
+- `HANDOFF.md`.
+No schema change, no CSS change, no model/service/console change.
+Payments behaviour:
+- Table (ID, booking, guest, amount, method, status, date), all columns sortable (amount numerically, date chronologically); search by payment id, booking id, guest, method, status, amount, date.
+- Click a row = details + edit form (booking shown but locked: the DAO cannot change it; the payment date is kept). New = clear form. Delete asks for confirmation (extra warning for COMPLETED payments).
+- Saving a change to only the status calls `PaymentDAO.updatePaymentStatus`; any other change calls `updatePayment`.
+- Rules (same as the console `PaymentScreen`), checked again in the background task with fresh data: no payment for a CANCELLED booking (cancelled bookings are not offered); a COMPLETED payment may not exceed the booking's remaining balance (booking total from `ConsoleBookingRepository.findSummaryById` = items minus discount, minus other COMPLETED payments; the payment being edited is excluded). PENDING and FAILED payments are not checked against the balance because they are not counted as paid (this is a decision of this phase, the console always records COMPLETED payments). Amount: > 0 (model), max 2 decimals. New payments default to status COMPLETED, date = now.
+- Delete: the existing business logic has no restriction (the console deletes any payment after confirmation), so any payment can be deleted after confirmation.
+Feedback behaviour:
+- Table (ID, booking, guest, rating, comment, date), sortable, searchable (id, booking, guest, rating, comment, date). Details + edit in the form card; confirmation before delete.
+- Rules (same as the console `FeedbackScreen`): only COMPLETED bookings, one feedback per booking (the booking list only offers completed bookings without feedback; checked again on save). Rating 1-5 and non-blank comment are validated by the `Feedback` model.
+- Difference from the console: editing keeps the original created date (the console resets it to now).
+Dashboard (third row of cards; each value comes from one call of `getAllPaymentRecords()` / `getAllFeedbackRecords()` in the existing background task):
+- Revenue collected = sum of COMPLETED payments. Pending payments = sum of PENDING payments. FAILED payments are not counted. Payments recorded = number of payment rows. Average guest rating = average of all ratings with the review count.
+- NOT shown: outstanding balance / unpaid total of bookings (it needs booking totals and payment matching and was judged not reliable enough).
+All DB calls of both new screens and the dashboard run in background `Task`s.
+
+### Phase 7 testing status
+Sandbox for this phase: real JDK 25.0.5, JavaFX 11.0.11 (distro package, NOT 25.0.2), MariaDB 10.11.14 (NOT 10.4.32), MariaDB Connector/J 2.7.6 (NOT MySQL Connector/J 9.4.0), Xvfb headless; NO Maven. The sandbox database was created from `hotel_reservation.sql` and a few test rows (never the owner's database).
+Tested and passing (automated harness, 65 checks + a 4-step navigation check; the harness is not part of the project):
+- Whole project (backend, console, all GUI classes) compiles with `javac --release 25`.
+- `PaymentsView.fxml`, `FeedbackView.fxml`, `DashboardView.fxml` load with the real FXMLLoader and bind their controllers; sidebar `showPayments()` / `showFeedback()` open them.
+- Against the sandbox database, through the real controllers and DAOs: list, add (valid), add refused (amount above balance, fully paid booking, cancelled booking, bad amount, 3 decimals, missing method/booking, blank comment, missing rating, duplicate feedback, feedback on non-completed booking), edit amount/method, status-only update, delete with No and with Yes (dialog button clicked by the test), search (several fields, no match, count label), sorting by amount, dashboard revenue/pending/count/rating compared with SQL sums, existing dashboard numbers still load.
+- Screenshots (Xvfb, software rendering) of Payments, Feedback and Dashboard were looked at: gold-and-white theme consistent.
+NOT tested: MySQL Connector/J 9.4.0 and MariaDB 10.4.32 (SQL is plain JOIN/CONCAT/ORDER BY, but unverified there), JavaFX 25.0.2, `mvn` build, Scene Builder opening the new FXML files, concurrent use by two receptionists, large data volumes, the other screens (Guests, Receptionists, Rooms, Offers, Bookings) in this sandbox, login.
+First thing to do on a real machine: `mvn clean compile`, `mvn javafx:run`, then try Payments, Feedback and the Dashboard cards. You need at least one non-cancelled booking for payments and one COMPLETED booking for feedback.
+
 ## Suggested next phases (not started)
-(Guests & Receptionists: done in Phase 4) -> Rooms & Offers -> Bookings (including the two BookingDAO fixes) -> Payments & Feedback -> Polish/final test.
+(Guests & Receptionists: Phase 4; Rooms & Offers: Phase 5; Payments & Feedback: Phase 7) -> Bookings (rework of the existing screen + the two BookingDAO fixes) -> Polish/final test.

@@ -3,6 +3,7 @@ package com.lokanda.hotel.DAO;
 
 import com.lokanda.hotel.model.payment.Payment;
 import com.lokanda.hotel.model.payment.PaymentMethod;
+import com.lokanda.hotel.model.payment.PaymentRecord;
 import com.lokanda.hotel.model.payment.PaymentStatus;
 
 import java.sql.*;
@@ -81,6 +82,40 @@ public class PaymentDAO {
         }
 
         return payments;
+    }
+
+    /**
+     * Every payment with its booking id and the guest's name, newest first.
+     * Used by the Payments screen and the dashboard.
+     */
+    public List<PaymentRecord> getAllPaymentRecords() throws SQLException {
+
+        List<PaymentRecord> records = new ArrayList<>();
+
+        String sql = """
+                SELECT pay.payment_id, pay.booking_id, pay.amount,
+                       pay.payment_date, pay.method, pay.status,
+                       CONCAT(p.first_name, ' ', p.last_name) AS guest_name
+                FROM payment pay
+                JOIN booking b ON b.booking_id = pay.booking_id
+                JOIN person p ON p.person_id = b.guest_id
+                ORDER BY pay.payment_date DESC, pay.payment_id DESC
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+
+            while (result.next()) {
+                records.add(new PaymentRecord(
+                        mapPayment(result),
+                        result.getInt("booking_id"),
+                        result.getString("guest_name")
+                ));
+            }
+        }
+
+        return records;
     }
 
     public boolean updatePayment(Payment payment) throws SQLException {

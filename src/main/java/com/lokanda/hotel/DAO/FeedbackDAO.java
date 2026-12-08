@@ -2,8 +2,11 @@
 package com.lokanda.hotel.DAO;
 
 import com.lokanda.hotel.model.feedback.Feedback;
+import com.lokanda.hotel.model.feedback.FeedbackRecord;
 
 import java.sql.*;
+import java.util.ArrayList;
+import java.util.List;
 
 public class FeedbackDAO {
 
@@ -59,6 +62,40 @@ public class FeedbackDAO {
         }
 
         return null;
+    }
+
+    /**
+     * Every feedback with its booking id and the guest's name, newest first.
+     * Used by the Feedback screen and the dashboard.
+     */
+    public List<FeedbackRecord> getAllFeedbackRecords() throws SQLException {
+
+        List<FeedbackRecord> records = new ArrayList<>();
+
+        String sql = """
+                SELECT f.feedback_id, f.booking_id, f.rating, f.comment,
+                       f.created_at,
+                       CONCAT(p.first_name, ' ', p.last_name) AS guest_name
+                FROM feedback f
+                JOIN booking b ON b.booking_id = f.booking_id
+                JOIN person p ON p.person_id = b.guest_id
+                ORDER BY f.created_at DESC, f.feedback_id DESC
+                """;
+
+        try (Connection connection = DatabaseConnection.getConnection();
+             PreparedStatement statement = connection.prepareStatement(sql);
+             ResultSet result = statement.executeQuery()) {
+
+            while (result.next()) {
+                records.add(new FeedbackRecord(
+                        mapFeedback(result),
+                        result.getInt("booking_id"),
+                        result.getString("guest_name")
+                ));
+            }
+        }
+
+        return records;
     }
 
     public boolean updateFeedback(Feedback feedback) throws SQLException {
