@@ -16,6 +16,7 @@ import com.lokanda.hotel.model.booking.BookingStatus;
 import com.lokanda.hotel.model.offer.Offer;
 import com.lokanda.hotel.model.room.Room;
 import com.lokanda.hotel.model.room.RoomType;
+import com.lokanda.hotel.model.booking.DatesValidator;
 
 public class ReservationService {
 
@@ -392,14 +393,5 @@ public class ReservationService {
     }
 
     private void validateDates(LocalDate checkIn, LocalDate checkOut) {
-
-        if (checkIn == null || checkOut == null) {
-            throw new IllegalArgumentException("Dates cannot be null");
-        }
-
-        if (!checkIn.isBefore(checkOut)) {
-            throw new IllegalArgumentException(
-                    "Check-in must be before check-out");
-        }
-    }
+        DatesValidator.validateNewReservationDates(checkIn, checkOut);    }
 }
