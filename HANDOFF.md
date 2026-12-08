@@ -82,6 +82,27 @@ Behaviour:
 - If the signed-in receptionist edits their own record, `Session` is updated; the "Signed in as ..." label in the top bar refreshes only after the next login.
 - Receptionists still log in with the shared password (no per-receptionist password; new receptionists are added without one).
 
+## Phase 5 - Rooms & Offers (added)
+New files:
+- `gui/controller/RoomsController.java` (replaces the empty, misspelled stub `RooomController.java`, which was deleted)
+- `gui/controller/OfferController.java` (the existing empty stub was filled in; class name kept)
+- `fxml/RoomsView.fxml`, `fxml/OffersView.fxml` (TableView on the left, form card on the right; same layout as Phase 4; Scene Builder style with fx:controller/fx:id/onAction)
+  Changed files: `MainLayoutController.java` (Rooms and Offers now call `showView(...)` instead of `showPlaceholder(...)`), `css/lokanda.css` (appended a "Phase 5" block: text area, combo box, date picker, check box styling), `HANDOFF.md`.
+  No DAO, model, service, console or schema code was changed. No new SQL.
+  Behaviour:
+- Rooms: table (ID, room number, type), search (number/type/id), add, edit, delete with confirmation. Reuses `RoomDAO` (getAllRooms, addRoom, updateRoom, deleteRoom). The `Room` model validates the fields. Duplicate room number (case-insensitive) is blocked in the controller before the DB error. Deleting a room with bookings is refused by the existing `RoomDAO.deleteRoom` message.
+- Offers: table (ID, name, discount, start, end, status), search (name/description/status/id), add, edit, delete with confirmation. Reuses `OfferDAO` (getAllOffers, addOffer, updateOffer, deleteOffer). The `Offer` model validates the fields (name, description, discount 0-100, dates, start not after end). Duplicate offer name (case-insensitive) is blocked in the controller. Status column is computed in the controller: Disabled / Scheduled / Expired / Active now.
+- Deleting an offer is NOT blocked by the DAO. The schema uses `ON DELETE SET NULL`, so past bookings keep their discount amount but lose the link to the offer. The confirmation dialog tells the receptionist this.
+- All DB calls run in background `Task`s; errors are shown as friendly messages.
+- NOT included: per-room availability / occupancy. There is no existing method that returns bookings per room that works on the real schema (`ReservationService` depends on the broken `BookingDAO.getAllBookings`, and `BookingSummary` has no room info). Room availability belongs to the Bookings phase.
+
+### Phase 5 testing status (sandbox: Java 21 JRE only; NO javac, NO JavaFX, NO Maven, NO database)
+Tested:
+- All FXML files are well-formed XML.
+- Every fx:id and onAction in `RoomsView.fxml` / `OffersView.fxml` has a matching member/handler in its controller (checked by script), and every style class used exists in the CSS.
+  NOT tested: compiling (the code has never been compiled), loading the FXML with the real FXMLLoader, launching the app, any database operation (list/add/edit/delete, duplicate checks, the "has bookings" refusal), the delete dialogs, DatePicker/ComboBox behaviour, visual appearance, Scene Builder opening the new FXML files.
+  First thing to do on a real machine: `mvn clean compile`, `mvn javafx:run`, then try add / edit / search / delete on Rooms and Offers.
+
 ## Known backend issues (found by inspection, not yet fixed)
 1. `BookingDAO.getPackageId` queries `WHERE name = ?` but the column is `package_name`, and it converts names to `HALF_BOARD` while the table stores `Half Board`. `BookingDAO.addBooking` therefore fails on the supplied schema. The console avoids this with `console/service/ConsoleBookingRepository`. Fix in the Bookings phase.
 2. `BookingDAO.getAllBookings()` (and so `ReservationService`, which calls it) throws `IllegalStateException("Cannot modify this booking")` as soon as the database contains a CANCELLED or COMPLETED booking: `mapBooking` builds the Booking with that status, then `Booking.setItems` refuses to modify it. Found by reading the code, not by running it. The dashboard works around it with `ConsoleBookingRepository.findAllSummaries()`. Fix in the Bookings phase.
