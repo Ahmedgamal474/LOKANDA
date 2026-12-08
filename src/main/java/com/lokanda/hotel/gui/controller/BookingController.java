@@ -80,6 +80,7 @@ public class BookingController {
 
         configureTable();
         configureComboBoxes();
+        configureDatePickers();
 
         bookingTable.setItems(bookings);
 
@@ -254,9 +255,18 @@ public class BookingController {
         LocalDate checkIn = checkInPicker.getValue();
         LocalDate checkOut = checkOutPicker.getValue();
 
-        if (checkIn == null || checkOut == null
-                || !checkIn.isBefore(checkOut)) {
-            showFormMessage("Check-in must be before check-out.");
+        if (checkIn == null || checkOut == null) {
+            showFormMessage("Please select both dates.");
+            return;
+        }
+
+        if (checkIn.isBefore(LocalDate.now())) {
+            showFormMessage("Check-in date cannot be in the past.");
+            return;
+        }
+
+        if (!checkIn.isBefore(checkOut)) {
+            showFormMessage("Check-out must be after check-in.");
             return;
         }
 
@@ -584,5 +594,36 @@ public class BookingController {
             }
         }
     }
+
+    private void configureDatePickers() {
+
+        checkInPicker.setDayCellFactory(picker ->
+                new DateCell() {
+                    @Override
+                    public void updateItem(LocalDate date, boolean empty) {
+                        super.updateItem(date, empty);
+
+                        setDisable(empty || date == null ||
+                                date.isBefore(LocalDate.now()));
+                    }
+                }
+        );
+
+        checkOutPicker.setDayCellFactory(picker ->
+                new DateCell() {
+                    @Override
+                    public void updateItem(LocalDate date, boolean empty) {
+                        super.updateItem(date, empty);
+
+                        LocalDate checkIn = checkInPicker.getValue();
+
+                        setDisable(empty || date == null ||
+                                date.isBefore(LocalDate.now()) ||
+                                (checkIn != null && !date.isAfter(checkIn)));
+                    }
+                }
+        );
+    }
+
 
 }
